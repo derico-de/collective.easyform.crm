@@ -35,4 +35,7 @@
       handler="collective.easyform.crm.setuphandlers.uninstall"
       />
 
+
+  <include package=".upgrades" />
+
 </configure>
