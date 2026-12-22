@@ -28,13 +28,17 @@
       directory="profiles/uninstall"
       />
 
+  <utility
+      name="collective.easyform.crm-hiddenprofiles"
+      factory=".setuphandlers.HiddenProfiles"
+      />
+
   <genericsetup:importStep
       name="collective.easyform.crm-uninstall"
       title="CRM action for EasyForm uninstall"
       description="Uninstall collective.easyform.crm"
       handler="collective.easyform.crm.setuphandlers.uninstall"
       />
-
 
   <include package=".upgrades" />
 

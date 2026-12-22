@@ -12,6 +12,7 @@ class HiddenProfiles:
         """Return list of profiles that should not be available for install."""
         return [
             "collective.easyform.crm:uninstall",
+            "collective.easyform.crm.upgrades:1001",
         ]
 
 

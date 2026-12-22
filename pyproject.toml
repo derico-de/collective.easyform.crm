@@ -57,19 +57,18 @@ target = "plone"
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools]
-packages = [
-    "collective.easyform.crm",
-    "collective.easyform.crm.locales",
-    "collective.easyform.crm.tests",
-]
-include-package-data = false
-
 [tool.setuptools.package-dir]
+"" = "src"
 "collective.easyform.crm" = "src/collective/easyform/crm"
 
+# Directories without __init__.py, such as profiles, are found as packages too,
+# so all ZCML, XML and translation files end up in the wheel.
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["collective.easyform.crm*"]
+
 [tool.setuptools.package-data]
-"collective.easyform.crm" = ["*.zcml", "profiles/*/*.xml", "locales/*.pot", "locales/*/LC_MESSAGES/*.po"]
+"*" = ["*"]
 
 [tool.plone.backend_addon.settings]
 package_name = "collective.easyform.crm"
