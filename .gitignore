@@ -95,3 +95,4 @@ blobs/
 *.log
 .DS_Store
 Thumbs.db
+uv.lock

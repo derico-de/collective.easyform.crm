@@ -1,6 +1,10 @@
 <?xml version="1.0"?>
 <rolemap>
   <permissions>
+    <permission name="collective.easyform.crm: Manage CRM Actions" acquire="True">
+      <role name="Manager" />
+      <role name="Site Administrator" />
+    </permission>
   <!-- -*- extra stuff goes here -*- -->
 
   </permissions>

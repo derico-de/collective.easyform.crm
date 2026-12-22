@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: collective.easyform.crm\n"
+"POT-Creation-Date: 2026-12-22 09:46+0000\n"
+"PO-Revision-Date: 2026-12-22\n"
+"Last-Translator: MrTango <md@derico.de>\n"
+"Language-Team: Plone <dev@plone.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"Language-Code: de\n"
+"Language-Name: Deutsch\n"
+"Preferred-Encodings: utf-8 latin1\n"
+"Domain: collective.easyform.crm\n"
+
+#: collective/easyform/crm/configure.zcml:21
+msgid "CRM action for EasyForm"
+msgstr ""
+
+#: collective/easyform/crm/configure.zcml:29
+msgid "CRM action for EasyForm (uninstall)"
+msgstr ""
+
+#: collective/easyform/crm/configure.zcml:21
+msgid "EasyForm action that sends submitted form data to a CRM form endpoint"
+msgstr ""
+
+#: collective/easyform/crm/configure.zcml:29
+msgid "Uninstalls collective.easyform.crm"
+msgstr ""
+
+#. Default: "Your data could not be submitted. Please try again later."
+#: collective/easyform/crm/actions.py:122
+msgid "error_crm_request_failed"
+msgstr "Ihre Daten konnten nicht übermittelt werden. Bitte versuchen Sie es später erneut."
+
+#. Default: "Please enter an absolute URL starting with https:// or http://."
+#: collective/easyform/crm/interfaces.py:30
+msgid "error_form_action_url"
+msgstr "Bitte geben Sie eine vollständige URL ein, die mit https:// oder http:// beginnt."
+
+#. Default: "The CRM URL that receives the submitted data as a POST request. The short names of the form fields are used as parameter names."
+#: collective/easyform/crm/interfaces.py:44
+msgid "help_form_action_url"
+msgstr "Die URL des CRM, die die abgesendeten Daten als POST-Anfrage empfängt. Die Kurznamen der Formularfelder werden als Parameternamen verwendet."
+
+#. Default: "Send to CRM"
+#: collective/easyform/crm/actions.py:131
+msgid "label_crm_action"
+msgstr "An CRM senden"
+
+#. Default: "Form action URL"
+#: collective/easyform/crm/interfaces.py:43
+msgid "label_form_action_url"
+msgstr "Formular-Aktions-URL"

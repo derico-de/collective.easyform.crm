@@ -24,12 +24,14 @@ classifiers = [
 keywords = ["Plone", "CMS"]
 
 dependencies = [
-    "Plone>=6.0",
-    "setuptools<81",
+    "Products.CMFPlone>=6.0",
+    "collective.easyform>=5.0",
+    "requests",
 ]
 
 [project.optional-dependencies]
 test = [
+    "collective.easyform[recaptcha]",
     "pytest",
     "pytest-cov",
     "pytest-plone>=0.5.0",
@@ -38,20 +40,36 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/collective.easyform/collective.easyform.crm"
-Documentation = "https://github.com/collective.easyform/collective.easyform.crm"
-Repository = "https://github.com/collective.easyform/collective.easyform.crm.git"
-Issues = "https://github.com/collective.easyform/collective.easyform.crm/issues"
+Homepage = "https://github.com/collective/collective.easyform.crm"
+Documentation = "https://github.com/collective/collective.easyform.crm"
+Repository = "https://github.com/collective/collective.easyform.crm.git"
+Issues = "https://github.com/collective/collective.easyform.crm/issues"
 
 [project.entry-points."z3c.autoinclude.plugin"]
 target = "plone"
 
+# collective.easyform is a regular package, not a namespace package. Python
+# therefore looks for "crm" only inside the installed collective/easyform
+# directory, and adding "src" to sys.path does not make it importable.
+# Mapping the package explicitly makes setuptools install an import finder for
+# editable installs. Regular wheels unpack into collective/easyform/crm.
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/collective"]
+[tool.setuptools]
+packages = [
+    "collective.easyform.crm",
+    "collective.easyform.crm.locales",
+    "collective.easyform.crm.tests",
+]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+"collective.easyform.crm" = "src/collective/easyform/crm"
+
+[tool.setuptools.package-data]
+"collective.easyform.crm" = ["*.zcml", "profiles/*/*.xml", "locales/*.pot", "locales/*/LC_MESSAGES/*.po"]
 
 [tool.plone.backend_addon.settings]
 package_name = "collective.easyform.crm"

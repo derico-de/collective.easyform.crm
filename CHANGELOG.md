@@ -2,4 +2,4 @@
 
 ## 1.0.0a1 (unreleased)
 
-- Initial release.
+- Add the "Send to CRM" action for EasyForm.

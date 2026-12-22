@@ -4,6 +4,10 @@
   i18n_domain="collective.easyform.crm">
 
   <configure zcml:condition="installed AccessControl.security">
+  <permission
+      id="collective.easyform.crm.ManageCRMActions"
+      title="collective.easyform.crm: Manage CRM Actions"
+      />
   <!-- -*- extra stuff goes here -*- -->
 
   </configure>

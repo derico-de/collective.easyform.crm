@@ -1,8 +1,10 @@
 """Testing setup for collective.easyform.crm."""
+
 import os
 
 import plone.app.theming
 import plone.restapi
+from plone.app.contenttypes.testing import PLONE_APP_CONTENTTYPES_FIXTURE
 from plone.app.testing import FunctionalTesting
 from plone.app.testing import IntegrationTesting
 from plone.app.testing import PloneSandboxLayer
@@ -15,6 +17,8 @@ import collective.easyform.crm
 
 class CollectiveEasyformCrmLayer(PloneSandboxLayer):
     """Custom testing layer for collective.easyform.crm."""
+
+    defaultBases = (PLONE_APP_CONTENTTYPES_FIXTURE,)
 
     def setUpZope(self, app, configurationContext):
         """Set up Zope."""

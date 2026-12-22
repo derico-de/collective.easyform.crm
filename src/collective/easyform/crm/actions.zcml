@@ -1,0 +1,13 @@
+<configure xmlns="http://namespaces.zope.org/zope">
+
+  <!-- Both utilities must be named after the dotted name of the action class. -->
+  <utility
+      name="collective.easyform.crm.actions.CRMAction"
+      component=".actions.CRMActionFactory"
+      />
+  <utility
+      name="collective.easyform.crm.actions.CRMAction"
+      component=".actions.CRMActionHandler"
+      />
+
+</configure>
