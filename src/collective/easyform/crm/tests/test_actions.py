@@ -3,9 +3,9 @@
 import datetime
 import threading
 from contextlib import contextmanager
+from email import message_from_bytes
 from http.server import BaseHTTPRequestHandler
 from http.server import HTTPServer
-from urllib.parse import parse_qsl
 
 import pytest
 import transaction
@@ -76,6 +76,24 @@ ACTIONS_MODEL = """
 """
 
 
+def received_data(received):
+    """Return the (name, value) pairs of a recorded multipart/form-data request."""
+    header = f"Content-Type: {received['content_type']}\r\n\r\n".encode()
+    message = message_from_bytes(header + received["body"])
+    assert message.get_content_type() == "multipart/form-data"
+    assert message.is_multipart()
+    parts = message.get_payload()
+    # A file name would make the CRM treat the value as an uploaded file.
+    assert all(part.get_filename() is None for part in parts)
+    return [
+        (
+            part.get_param("name", header="Content-Disposition"),
+            part.get_payload(decode=True).decode("utf-8"),
+        )
+        for part in parts
+    ]
+
+
 class CRMServer(HTTPServer):
     """Record all requests and answer them with a configurable status."""
 
@@ -90,13 +108,12 @@ class CRMServer(HTTPServer):
 
 class CRMRequestHandler(BaseHTTPRequestHandler):
     def do_POST(self):
-        body = self.rfile.read(int(self.headers["Content-Length"])).decode("ascii")
+        body = self.rfile.read(int(self.headers["Content-Length"]))
         self.server.received.append({
             "method": self.command,
             "path": self.path,
             "content_type": self.headers["Content-Type"],
             "body": body,
-            "data": parse_qsl(body, keep_blank_values=True),
         })
         self.send_response(self.server.status)
         if 300 <= self.server.status < 400:
@@ -140,7 +157,7 @@ class TestCRMAction:
         self.portal = integration["portal"]
         setRoles(self.portal, TEST_USER_ID, ["Manager"])
 
-    def test_sends_urlencoded_data(self, crm):
+    def test_sends_multipart_data(self, crm):
         form = create_form(self.portal, "form", crm.url("/lead?campaign=1"))
         result = submit(
             form,
@@ -155,16 +172,19 @@ class TestCRMAction:
         (received,) = crm.received
         assert received["method"] == "POST"
         assert received["path"] == "/lead?campaign=1"
-        assert received["content_type"] == "application/x-www-form-urlencoded"
-        assert received["body"] == (
-            "fullname=J%C3%B6rg+%26+S%C3%B6hne&newsletter=true"
-            "&birthday=2026-01-31&topics=a&topics=b"
-        )
+        assert received["content_type"].startswith("multipart/form-data; boundary=")
+        assert received_data(received) == [
+            ("fullname", "Jörg & Söhne"),
+            ("newsletter", "true"),
+            ("birthday", "2026-01-31"),
+            ("topics", "a"),
+            ("topics", "b"),
+        ]
 
     def test_empty_values_are_sent(self, crm):
         form = create_form(self.portal, "form", crm.url("/"))
         submit(form, {"fullname": "Jo", "newsletter": False, "birthday": None})
-        assert crm.received[0]["data"] == [
+        assert received_data(crm.received[0]) == [
             ("fullname", "Jo"),
             ("newsletter", "false"),
             ("birthday", ""),
@@ -174,14 +194,14 @@ class TestCRMAction:
         form = create_form(self.portal, "form", crm.url("/"))
         upload = NamedBlobFile(b"content", filename="a.txt")
         submit(form, {"fullname": "Jo", "upload": upload, "hint": None, "captcha": "x"})
-        assert crm.received[0]["data"] == [("fullname", "Jo")]
+        assert received_data(crm.received[0]) == [("fullname", "Jo")]
 
     def test_each_form_uses_its_own_url(self, crm):
         first = create_form(self.portal, "first", crm.url("/first"))
         second = create_form(self.portal, "second", crm.url("/second"))
         submit(first, {"fullname": "One"})
         submit(second, {"fullname": "Two"})
-        assert [(r["path"], r["data"]) for r in crm.received] == [
+        assert [(r["path"], received_data(r)) for r in crm.received] == [
             ("/first", [("fullname", "One")]),
             ("/second", [("fullname", "Two")]),
         ]
@@ -270,7 +290,7 @@ class TestBrowser:
             browser.getControl(name="form.widgets.fullname").value = "Jörg"
             browser.getControl(name="form.buttons.submit").click()
             assert "Thanks a lot" in browser.contents
-        assert [r["data"] for r in crm.received] == [[("fullname", "Jörg")]]
+        assert [received_data(r) for r in crm.received] == [[("fullname", "Jörg")]]
 
     def test_visitor_sees_error(self, crm):
         crm.status = 500

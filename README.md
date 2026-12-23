@@ -21,7 +21,7 @@ have it by default.
 ## What is sent
 
 The Plone server sends a `POST` request with the content type
-`application/x-www-form-urlencoded` in UTF-8. There is no field mapping: the
+`multipart/form-data` in UTF-8. There is no field mapping: the
 short names of the form fields are the parameter names, and the CRM does the
 mapping.
 
@@ -30,8 +30,8 @@ mapping.
 | Yes/No | `true` or `false` |
 | Date | `2026-01-31` |
 | Date and time | `2026-01-31T14:30:00` |
-| Multiple selection | repeated parameter: `topics=a&topics=b` |
-| Empty | empty parameter: `phone=` |
+| Multiple selection | repeated parameter: one `topics` part per value |
+| Empty | `phone` part with an empty value |
 
 Server-side fields are sent too, which is useful for constants such as a
 campaign ID. Labels, captchas and uploaded files are not sent.

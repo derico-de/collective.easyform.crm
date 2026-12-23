@@ -60,7 +60,7 @@ class CRMAction(Action):
         """Return (name, value) pairs in form order.
 
         Multiple selections repeat the parameter like a browser does. For
-        example, {"topics": ["a", "b"]} is sent as "topics=a&topics=b".
+        example, {"topics": ["a", "b"]} is sent as two parts named "topics".
         """
         payload = []
         for name, field in getFieldsInOrder(get_schema(get_context(self))):
@@ -72,7 +72,7 @@ class CRMAction(Action):
             values = value if isinstance(value, (list, tuple, set, frozenset)) else [value]
             for item in values:
                 if is_file_data(item):
-                    # URL-encoded forms cannot transport file contents.
+                    # The action forwards text values only.
                     logger.warning(
                         "CRM action %r does not send the uploaded file of field %r.",
                         self.__name__,
@@ -86,8 +86,10 @@ class CRMAction(Action):
         """Post the payload and raise a RequestException if it was not accepted."""
         response = requests.post(
             self.form_action_url,
-            data=payload,
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            # The files argument makes requests send multipart/form-data and set
+            # the matching boundary in the header. A file name of None marks the
+            # part as a regular form field.
+            files=[(name, (None, value)) for name, value in payload],
             timeout=TIMEOUT,
             # Form endpoints often answer with a redirect to a thank-you page.
             # That page is meant for browsers and must not be fetched.
